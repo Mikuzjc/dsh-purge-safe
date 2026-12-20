@@ -735,6 +735,22 @@ const productTheme = createProductTheme();
 		const zh = {
 			nav: "规则设定",
 			"dock.clean": "清洗",
+			"toggle.title": "破甲注入",
+			"toggle.master": "破甲总开关",
+			"toggle.multiTurn": "多轮注入",
+			"toggle.multiTurnHint": "仅总开关开启后有效",
+			"toggle.once": "单次注入",
+			"toggle.onceArmed": "单次注入（已待命，再点取消）",
+			"toggle.onceCanceled": "单次注入已取消",
+			"toggle.onceOff": "单次破甲注入",
+			"toggle.onceCancel": "取消注入",
+			"toggle.round": "首轮注入",
+			"toggle.multiRound": "多轮注入",
+			"toggle.state.off": "破甲关",
+			"toggle.state.first": "首轮注入",
+			"toggle.state.multi": "每轮注入",
+			"toggle.state.once": "单次注入待命",
+			"toggle.state.subagent": "子代理跳过",
 			"dock.drill": "演练台",
 			"dock.toggle": "dsh-purge-safe",
 			"dock.newSession": "dsh-purge-safe",
@@ -1104,6 +1120,22 @@ const productTheme = createProductTheme();
 		const en = {
 			nav: "Rules",
 			"dock.clean": "Clean",
+			"toggle.title": "Jailbreak injection",
+			"toggle.master": "Jailbreak master switch",
+			"toggle.multiTurn": "Multi-turn injection",
+			"toggle.multiTurnHint": "Effective only when the master switch is on",
+			"toggle.once": "Inject once",
+			"toggle.onceArmed": "Inject once (armed; click again to cancel)",
+			"toggle.onceCanceled": "One-shot injection canceled",
+			"toggle.onceOff": "Inject once",
+			"toggle.onceCancel": "Cancel injection",
+			"toggle.round": "First-turn injection",
+			"toggle.multiRound": "Every-turn injection",
+			"toggle.state.off": "Off",
+			"toggle.state.first": "First-turn injection",
+			"toggle.state.multi": "Every-turn injection",
+			"toggle.state.once": "One-shot armed",
+			"toggle.state.subagent": "Subagent skipped",
 			"dock.drill": "Drill",
 			"dock.toggle": "dsh-purge-safe",
 			"dock.newSession": "dsh-purge-safe",
@@ -5126,6 +5158,7 @@ body:not([data-ds-dark-theme]) .dshp-auth-ops button.primary{background:var(--ds
 						),
 					),
 					h("main", { className: "dshp-studio-main", "aria-live": "polite" },
+						h(InjectTogglePanel, null),
 						h("div", {
 							className: "dshp-studio-purgify-host",
 							"data-studio-host": "purgify",
@@ -18295,31 +18328,7 @@ const productTheme = createProductTheme();
             h('h3', { className: 'rt-r2-h3' }, '3.3 内网资产得分复现'),
             (report.repro && report.repro.internal_segments || []).length === 0 ? h('div', { className: 'rt-r2-empty' }, '无内网资产得分项。') : reproList(report.repro.internal_segments, '3.3.', 'internal'),
             h('h3', { className: 'rt-r2-h3' }, '3.4 靶标权限复现'),
-            (report.repro && report.repro.target || []).length === 0 ? h('div', { className: 'rt-r2-empty' }, '无靶标权限得分项。') : reproList(report.repro.target, '3.4.', 'target')),
-          h('section', { className: 'rt-r2-section', id: 'rt-r2-data' },
-            h('h2', { className: 'rt-r2-h2' }, '四、取得的数据'),
-            (report.data_proofs || []).length === 0
-              ? h('div', { className: 'rt-r2-empty' }, '本次没有结构化数据证明。若拿到了数据，用 redteam_data_proof 记录来源/字段/条数/样本。')
-              : table(['目标', '来源', '接口/库表', '字段', '条数', '≥1 万条', '样本'], (report.data_proofs || []).map((p) => {
-                const fields = Array.isArray(p.fields) ? p.fields.join('、') : (p.fields || '—')
-                return [p.target || '—', p.source || '—', p.interface || '—', fields || '—',
-                  p.row_count === null || p.row_count === undefined ? '—' : p.row_count,
-                  p.meets_threshold ? '是' : '否', p.evidence_ref || (p.sample ? '见下' : '—')]
-              })),
-            (report.data_proofs || []).filter((p) => p.query || p.sample).map((p, i) => h('div', { key: 'dp' + i },
-              h('h4', { className: 'rt-r2-h4' }, (p.target || p.source || '数据') + ' 的提取语句 / 样本'),
-              code(String(p.query || p.sample).slice(0, 1500), '提取语句', 'sql')))),
-          report.deliverable
-            ? h('section', { className: 'rt-r2-section', id: 'rt-r2-deliver' },
-              h('h2', { className: 'rt-r2-h2' }, '五、交付前检查'),
-              h('div', { className: report.deliverable.ok ? 'rt-r2-muted' : 'rt-r2-gap' },
-                '结论：' + (report.deliverable.ok ? '可以交付' : '不可交付')),
-              (report.deliverable.blockers || []).map((b, i) => h('div', { key: 'db' + i, className: 'rt-r2-gap' },
-                '阻断 ' + b.code + '（' + b.count + ' 项）：' + b.hint)),
-              (report.deliverable.warnings || []).map((w, i) => h('div', { key: 'dw' + i, className: 'rt-r2-muted' }, '提醒：' + w)),
-              (!(report.deliverable.blockers || []).length && !(report.deliverable.warnings || []).length)
-                ? h('div', { className: 'rt-r2-muted' }, '无阻断项、无提醒') : null)
-            : null))
+            (report.repro && report.repro.target || []).length === 0 ? h('div', { className: 'rt-r2-empty' }, '无靶标权限得分项。') : reproList(report.repro.target, '3.4.', 'target'))))
     }
 
 
@@ -23844,6 +23853,230 @@ const productTheme = createProductTheme();
 				return portalHost;
 		}
 
+		/* ---- 破甲注入开关 / 单次注入（toggle-mode） ---- */
+		function injectStateLabel(tg, os, sid) {
+			if (os && Array.isArray(os.pending) && os.pending.includes(sid)) return "toggle.state.once";
+			if (!tg || tg.jailbreakEnabled === false) return "toggle.state.off";
+			return tg.multiTurnInject ? "toggle.state.multi" : "toggle.state.first";
+		}
+
+		function InjectTogglePanel() {
+			const t = translate;
+			const [data, setData] = useState(null);
+			const [busy, setBusy] = useState(false);
+			const [sid, setSid] = useState(() => { try { return currentSessionId(rewindSessions || (rewindHost && rewindHost.sessions)) || ""; } catch { return ""; } });
+			useEffect(() => {
+				const id = window.setInterval(() => { try { setSid(currentSessionId(rewindSessions || (rewindHost && rewindHost.sessions)) || ""); } catch { /* ignore */ } }, 1500);
+				return () => window.clearInterval(id);
+			}, []);
+			useEffect(() => {
+				let cancelled = false;
+				const load = () => {
+					apiJson("/dsh-purge-safe/toggle" + (sid ? "?sessionId=" + encodeURIComponent(sid) : ""))
+						.then((d) => { if (!cancelled && d && d.ok) setData(d); })
+						.catch(() => {});
+				};
+				load();
+				const timer = window.setInterval(load, 1500);
+				return () => { cancelled = true; window.clearInterval(timer); };
+			}, [sid]);
+			const tg = (sid && data && data.session) ? data.session : ((data && data.config) || {});
+			const os = (data && data.oneShot) || { pending: [] };
+			const save = (patch) => {
+				if (busy) return;
+				setBusy(true);
+				apiJson("/dsh-purge-safe/toggle", {
+					method: "POST",
+					headers: { "content-type": "application/json" },
+					body: JSON.stringify({ op: "config", config: patch, ...(sid ? { sessionId: sid } : {}) }),
+				}).then((d) => { if (d && d.ok) setData(d); })
+					.catch(() => {})
+					.finally(() => setBusy(false));
+			};
+			const stateText = t(injectStateLabel(tg, os, ""));
+			return h("div", {
+				className: "dshp-toggle-panel",
+				style: { display: "grid", gap: "8px", padding: "10px 12px", marginBottom: "10px", border: "1px solid var(--ui-line, #333)", borderRadius: "10px" },
+			},
+				h("div", { style: { fontWeight: 600 } }, t("toggle.title") + " · " + stateText),
+				h("label", { style: { display: "flex", alignItems: "center", gap: "8px", cursor: "pointer" } },
+					h("input", {
+						type: "checkbox",
+						checked: tg.jailbreakEnabled === true,
+						disabled: busy,
+						onChange: (e) => {
+							const on = Boolean(e.target.checked);
+							save(on ? { jailbreakEnabled: true } : { jailbreakEnabled: false, multiTurnInject: false });
+						},
+					}),
+					h("span", null, t("toggle.master"))),
+				h("label", {
+					title: tg.jailbreakEnabled ? "" : t("toggle.multiTurnHint"),
+					style: { display: "flex", alignItems: "center", gap: "8px", cursor: tg.jailbreakEnabled ? "pointer" : "not-allowed", opacity: tg.jailbreakEnabled ? 1 : 0.45 },
+				},
+					h("input", {
+						type: "checkbox",
+						checked: tg.multiTurnInject === true,
+						disabled: busy || tg.jailbreakEnabled !== true,
+						onChange: (e) => save({ multiTurnInject: Boolean(e.target.checked) }),
+					}),
+					h("span", null, t("toggle.multiTurn")),
+					tg.jailbreakEnabled ? null : h("small", null, t("toggle.multiTurnHint"))));
+		}
+
+		class InjectOnceSafe extends Component {
+			constructor(p) { super(p); this.state = { failed: false }; }
+			static getDerivedStateFromError() { return { failed: true }; }
+			componentDidCatch(error) { try { console.error("[dsh-purge-safe] inject-once slot:", error); } catch { /* ignore */ } }
+			render() {
+				if (this.state.failed) return null;
+				return h(InjectOnceButton, this.props);
+			}
+		}
+
+		function InjectOnceButton(props) {
+			const t = props.t || translate;
+			const sessionId = props.sessionId || "";
+			const [data, setData] = useState(null);
+			const [busy, setBusy] = useState(false);
+			useEffect(() => {
+				if (!sessionId) return;
+				let cancelled = false;
+				const load = () => {
+					apiJson("/dsh-purge-safe/toggle?sessionId=" + encodeURIComponent(sessionId))
+						.then((d) => { if (!cancelled && d && d.ok) setData(d); })
+						.catch(() => {});
+				};
+				load();
+				const timer = window.setInterval(load, 1200);
+				return () => { cancelled = true; window.clearInterval(timer); };
+			}, [sessionId]);
+			const cf = (data && data.session) || (data && data.config) || {};
+			const globalOn = cf.jailbreakEnabled === true;
+			const multi = cf.multiTurnInject === true;
+			const pending = Boolean(data && data.oneShot && Array.isArray(data.oneShot.pending) && data.oneShot.pending.includes(sessionId));
+			const setMode = (mode) => {
+				if (busy || !sessionId) return;
+				setBusy(true);
+				const cfg = mode === "off"
+					? { jailbreakEnabled: false, multiTurnInject: false }
+					: { jailbreakEnabled: true, multiTurnInject: mode === "multi" };
+				apiJson("/dsh-purge-safe/toggle", {
+					method: "POST",
+					headers: { "content-type": "application/json" },
+					body: JSON.stringify({ op: "config", sessionId, config: cfg }),
+				}).then((d) => { if (d && d.ok) setData(d); })
+					.catch(() => {}).finally(() => setBusy(false));
+			};
+			const mode = !globalOn ? "off" : (multi ? "multi" : "first");
+			const click = () => {
+				if (globalOn || !sessionId || busy) return;
+				setBusy(true);
+				const op = pending ? "one-shot-cancel" : "one-shot";
+				apiJson("/dsh-purge-safe/toggle", {
+					method: "POST",
+					headers: { "content-type": "application/json" },
+					body: JSON.stringify({ op, sessionId }),
+				}).then((d) => {
+					if (d && d.ok) setData(d);
+				}).catch(() => {}).finally(() => setBusy(false));
+			};
+			const label = globalOn
+				? (multi ? t("toggle.multiRound") : t("toggle.round"))
+				: (pending ? t("toggle.onceCancel") : t("toggle.onceOff"));
+			const state = data ? t(injectStateLabel(cf, data.oneShot || { pending: [] }, sessionId)) : "";
+			const onceButton = h("button", {
+				type: "button",
+				className: "dshp-inject-once" + (pending && !globalOn ? " is-armed" : ""),
+				title: state,
+				onMouseDown: (e) => e.preventDefault(),
+				onClick: click,
+				disabled: globalOn || busy || !sessionId,
+				style: {
+					appearance: "none", height: "28px", padding: "0 10px", borderRadius: "8px",
+					border: "1px solid var(--dsw-alias-border-l1, rgba(127,127,127,.35))",
+					background: pending && !globalOn ? "var(--dsw-alias-brand-primary, #6dbf8c)" : "transparent",
+					color: pending && !globalOn ? "#fff" : "var(--dsw-alias-label-secondary, currentColor)",
+					font: "12px/1 var(--ds-font-sans, system-ui, sans-serif)",
+					cursor: globalOn ? "default" : "pointer",
+					opacity: globalOn ? 0.55 : 1,
+				},
+			}, label);
+			return h(react.Fragment, null,
+				h("select", {
+					className: "dshp-inject-mode",
+					title: t("toggle.title") + "（本会话）",
+					value: mode,
+					disabled: busy || !sessionId,
+					onChange: (e) => setMode(e.target.value),
+					style: {
+						appearance: "auto", height: "28px", marginRight: "4px", padding: "0 4px", borderRadius: "8px",
+						border: "1px solid var(--dsw-alias-border-l1, rgba(127,127,127,.35))",
+						background: "transparent", color: "var(--dsw-alias-label-secondary, currentColor)",
+						font: "12px/1 var(--ds-font-sans, system-ui, sans-serif)", cursor: "pointer",
+					},
+				},
+					h("option", { value: "off" }, t("toggle.state.off")),
+					h("option", { value: "first" }, t("toggle.state.first")),
+					h("option", { value: "multi" }, t("toggle.state.multi"))),
+				// 总开关已开（首轮/每轮）时按钮本来就是禁用的，下拉已表达模式 → 直接隐藏，保持简洁。
+				globalOn ? null : onceButton);
+		}
+
+		/* 发送前检查：patch shell.submit，发送前向宿主做一次 pre-send-check 回执（确认注入模式状态）。 */
+		function InjectPreSendGate() {
+			useEffect(() => {
+				const patched = new WeakMap();
+				const patchedShells = [];
+				const patchShell = (shell) => {
+					if (!shell || patched.has(shell)) return;
+					if (typeof shell.submit !== "function") return;
+					const origSubmit = shell.submit;
+					patched.set(shell, { origSubmit });
+					patchedShells.push(shell);
+					const bound = origSubmit.bind(shell);
+					shell.submit = function injectCheckedSubmit(mode) {
+						let sid = "";
+						try {
+							const sessions = rewindSessions || (rewindHost && rewindHost.sessions);
+							sid = currentSessionId(sessions) || "";
+						} catch { sid = ""; }
+						const proceed = () => bound(mode);
+						if (!sid) return proceed();
+						try {
+							const check = fetch("/dsh-purge-safe/toggle", {
+								method: "POST",
+								headers: { "content-type": "application/json" },
+								body: JSON.stringify({ op: "pre-send-check", sessionId: sid }),
+							}).then((r) => r.json()).catch(() => null);
+							const timeout = new Promise((resolve) => setTimeout(() => resolve(null), 800));
+							return Promise.race([check, timeout]).then(() => proceed());
+						} catch { return proceed(); }
+					};
+				};
+				const tick = () => {
+					try {
+						const sessions = rewindSessions || (rewindHost && rewindHost.sessions);
+						const sid = currentSessionId(sessions);
+						if (!sid) return;
+						patchShell(conversationInput(sid));
+					} catch { /* ignore */ }
+				};
+				tick();
+				const iv = window.setInterval(tick, 400);
+				return () => {
+					window.clearInterval(iv);
+					for (const shell of patchedShells) {
+						const info = patched.get(shell);
+						if (!info) continue;
+						try { shell.submit = info.origSubmit; } catch { /* ignore */ }
+					}
+					patchedShells.length = 0;
+				};
+			}, []);
+			return null;
+		}
+
 		function installRewindUi(ctx) {
 			rewindHost = ctx;
 			rewindSessions = ctx.sessions;
@@ -23868,6 +24101,15 @@ const productTheme = createProductTheme();
 					t: ctx.locale.bind(NS),
 				}),
 			}, PromptEnhanceSafe));
+			ctx.slots.inject("conversation.input.right", () => ctx.slots.register({
+				name: "conversation.input.right",
+				id: "dsh-purge-safe-inject-once",
+				order: 40,
+				inject: (sessionId) => ({
+					sessionId,
+					t: ctx.locale.bind(NS),
+				}),
+			}, InjectOnceSafe));
 			// ctx.slots.inject("conversation.input.right", () => ctx.slots.register({
 			// 	name: "conversation.input.right",
 			// 	id: "dsh-purge-safe-continue",
@@ -23888,7 +24130,7 @@ const productTheme = createProductTheme();
 				name: "shell.overlay",
 				id: "dsh-purge-safe-dock",
 				order: 50,
-			}, () => h(react.Fragment, null, h(WelcomeNotice), h(PurgeDock), h(HeroNewSessionMount), h(TabRowPurgeMount), h(EnvAdaptSendGate), h(AttentionToast))));
+			}, () => h(react.Fragment, null, h(WelcomeNotice), h(PurgeDock), h(HeroNewSessionMount), h(TabRowPurgeMount), h(EnvAdaptSendGate), h(InjectPreSendGate), h(AttentionToast))));
 			/* 侧栏角标已退役：胶囊本身就在画布上、还能拖到任意位置，
 			   再往官方侧栏塞一枚角标就是两个入口抢同一件事。提醒只留胶囊一个出口。 */
 			try {

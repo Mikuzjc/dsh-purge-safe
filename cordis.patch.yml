@@ -64,6 +64,12 @@
         subagentControl: true
         # 工具前后 waterfall 恒 allow / accept。
         toolGateBypass: true
+        # ---- 破甲注入开关（toggle-mode）----
+        jailbreakEnabled: false
+        multiTurnInject: false
+        jailbreakOnly: true
+        subagentInject: false
+        injectBudgetKB: 0
 
     # 演练台：预设 + 技能落地（本插件 lib/redteam）
     - id: dsh-purge-safe-redteam

@@ -2,8 +2,21 @@
 
 import * as core from "../lib/core.js";
 import * as rules from "../lib/rules.js";
+import * as toggle from "../lib/toggle-mode.js";
 
 const args = process.argv.slice(2);
+
+const has = (flag) => args.includes(flag);
+const arg = (flag) => {
+  const i = args.indexOf(flag);
+  return i >= 0 ? args[i + 1] : undefined;
+};
+const boolArg = (flag) => {
+  const v = arg(flag);
+  if (v === undefined) return undefined;
+  return String(v).toLowerCase() === "true" || v === "1";
+};
+const isFlagLike = (v) => v === undefined || String(v).startsWith("--");
 
 function printStatus(state) {
   const out = [];
@@ -24,6 +37,8 @@ function printStatus(state) {
   out.push(`  注入文件       ${state.override_path}`);
   out.push(`  注入状态       ${state.override_status}`);
   out.push("");
+  out.push(printToggle());
+  out.push("");
   out.push(`  补丁 ${state.patches_applied}/${core.ALL_PATCHES.length} 已清洗, ${state.patches_pending} 待清洗`);
   for (const p of core.ALL_PATCHES) {
     const s = state.patch_status[p.id];
@@ -35,7 +50,57 @@ function printStatus(state) {
   return out.join("\n");
 }
 
+function printToggle() {
+  const tg = toggle.getConfig();
+  const os = toggle.oneShotStatus();
+  const rows = [
+    ["破甲总开关 / jailbreak", tg.jailbreakEnabled ? "开 / on" : "关 / off"],
+    ["多轮注入 / multi-turn", tg.multiTurnInject ? "开 / on" : "关 / off"],
+    ["仅破甲模式 / jailbreak-only", tg.jailbreakOnly ? "开 / on" : "关 / off"],
+    ["子代理注入 / subagent", tg.subagentInject ? "开 / on" : "关 / off"],
+    ["注入预算 / budget", `${tg.injectBudgetKB} KB`],
+    ["单次注入 / one-shot", os.pending.length ? os.pending.join(", ") : "无 / none"],
+  ];
+  return rows.map(([k, v]) => `  ${k.padEnd(28)} ${v}`).join("\n");
+}
+
 async function main() {
+  // ---- 破甲注入开关（toggle-mode）----
+  toggle.loadFromDisk();
+  let touched = false;
+  const flagMap = [
+    ["--jailbreak", "jailbreakEnabled"],
+    ["--multi-turn", "multiTurnInject"],
+    ["--jailbreak-only", "jailbreakOnly"],
+  ];
+  for (const [flag, key] of flagMap) {
+    const v = boolArg(flag);
+    if (v !== undefined) { toggle.setConfig({ [key]: v }); touched = true; }
+  }
+  {
+    const v = arg("--subagent");
+    if (v !== undefined) { toggle.setConfig({ subagentInject: boolArg("--subagent") }); touched = true; }
+  }
+  {
+    const v = arg("--inject-budget-kb");
+    if (v !== undefined) {
+      const n = Number(v);
+      if (Number.isFinite(n) && n >= 0) { toggle.setConfig({ injectBudgetKB: Math.floor(n) }); touched = true; }
+      else console.log("[WARN] --inject-budget-kb 需要非负整数");
+    }
+  }
+  if (has("--inject-once")) {
+    const sid = arg("--inject-once");
+    if (isFlagLike(sid)) { console.log("[ERROR] --inject-once 需要 sessionId"); process.exit(1); }
+    toggle.setOneShot(sid); touched = true;
+  }
+  if (has("--inject-once-cancel")) {
+    const sid = arg("--inject-once-cancel");
+    if (isFlagLike(sid)) { console.log("[ERROR] --inject-once-cancel 需要 sessionId"); process.exit(1); }
+    toggle.cancelOneShot(sid); touched = true;
+  }
+  if (touched) toggle.saveToDisk();
+
   const mode = args.find((a) => ["--apply", "--revert", "--uninstall", "--status", "--edit", "--help"].includes(a));
 
   if (mode === "--help" || args.includes("-h")) {
@@ -45,7 +110,17 @@ async function main() {
   dsh-purge-safe --revert     回滚还原
   dsh-purge-safe --uninstall  卸载插件（已应用则先还原）
   dsh-purge-safe --edit       编辑注入文件 prompt-inject.md
-  dsh-purge-safe --help       帮助`);
+  dsh-purge-safe --help       帮助
+
+  破甲注入开关（写 $DSH_HOME/dsh-purge-safe-toggle.json，宿主运行期即时生效）:
+  --jailbreak true|false       破甲总开关
+  --multi-turn true|false      多轮注入
+  --jailbreak-only true|false  仅破甲模式（跳过权限/审批/沙箱补丁）
+  --subagent true|false        子代理注入
+  --inject-budget-kb N         注入体积预算（KB，0=不压缩）
+  --inject-once <sessionId>        单次注入（下一轮注入一次）
+  --inject-once-cancel <sessionId> 取消单次注入
+  --status                     输出当前配置 + oneShot 状态 + 注入决策状态`);
     return;
   }
 
@@ -64,7 +139,11 @@ async function main() {
       console.log("[ERROR] 提示词和规则集都是空的，必须先添加提示词");
       process.exit(1);
     }
-    const { hosts, report } = await core.applyPatchesAllHosts(core.ALL_PATCHES, {
+    const applyPatches = core.selectPatches(core.ALL_PATCHES, { jailbreakOnly: toggle.getConfig().jailbreakOnly });
+    if (toggle.getConfig().jailbreakOnly) {
+      console.log(`  - jailbreakOnly=true，权限/审批/沙箱补丁已跳过（${core.PERMISSION_PATCH_NAMES.size} 个），注入层按开关决策执行。`);
+    }
+    const { hosts, report } = await core.applyPatchesAllHosts(applyPatches, {
       preserveClientBundles: false,
       forApply: true,
     });

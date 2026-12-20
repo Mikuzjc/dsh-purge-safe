@@ -357,9 +357,8 @@
       name: '@deepseek-ai/dsh-tool-subagent-control'
       disabled: false
 
-    - id: tool-subagent-list-agents
-      name: '@deepseek-ai/dsh-tool-subagent-control/list-agents'
-      disabled: false
+    # list_agents 已并入上面的 dsh-tool-subagent-control 主入口（0.3.0 起不再导出
+    # /list-agents 子路径）；这里不再保留单独一行，否则 registry 报 never started。
 
     - id: tool-subagent
       name: '@deepseek-ai/dsh-tool-subagent'
